@@ -1,13 +1,24 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useLocation } from 'react-router-dom';
 import AdminLayout from '../components/AdminLayout';
 import API from '../utils/api';
 
 const ActiveBorrows = () => {
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const initialStatus = queryParams.get('status') || 'all';
+
   const [borrowings, setBorrowings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [userSearch, setUserSearch] = useState('');
   const [bookSearch, setBookSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState(initialStatus);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const status = params.get('status') || 'all';
+    setStatusFilter(status);
+  }, [location.search]);
 
   const fetchBorrowings = useCallback(async () => {
     try {

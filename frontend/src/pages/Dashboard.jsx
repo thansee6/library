@@ -69,7 +69,7 @@ const Dashboard = () => {
       title: 'Active Borrows',
       value: realStats.activeBorrows,
       subtitle: 'Currently checked out',
-      link: '/admin/borrows',
+      link: '/admin/borrows?status=borrowed',
       icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
       iconBg: 'bg-amber-50',
       iconColor: 'text-amber-600',
@@ -81,7 +81,7 @@ const Dashboard = () => {
       title: 'Overdue Books',
       value: realStats.overdueBooks,
       subtitle: 'Action required',
-      link: '/admin/borrows',
+      link: '/admin/borrows?status=overdue',
       icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
       iconBg: 'bg-red-50',
       iconColor: 'text-red-500',
@@ -92,12 +92,6 @@ const Dashboard = () => {
     },
   ];
 
-  const quickActions = [
-    { label: 'Manage Inventory', link: '/admin/inventory', icon: '📦', desc: 'Add, edit, or remove books' },
-    { label: 'Manage Users', link: '/admin/users', icon: '👥', desc: 'View and manage members' },
-    { label: 'View Borrows', link: '/admin/borrows', icon: '📋', desc: 'Track all borrow activity' },
-    { label: 'System Settings', link: '/admin/settings', icon: '⚙️', desc: 'Configure library rules' },
-  ];
 
   return (
     <AdminLayout title="Library Overview">
@@ -152,33 +146,6 @@ const Dashboard = () => {
           ))}
         </div>
 
-        {/* Quick Actions */}
-        <div>
-          <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <span>⚡</span> Quick Actions
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {quickActions.map((action, index) => (
-              <Link
-                key={index}
-                to={action.link}
-                className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex items-start gap-4
-                  hover:shadow-md hover:border-gray-200 hover:-translate-y-0.5
-                  transition-all duration-200 group"
-              >
-                <span className="text-2xl group-hover:scale-110 transition-transform duration-200 shrink-0 mt-0.5">
-                  {action.icon}
-                </span>
-                <div className="min-w-0">
-                  <p className="font-bold text-sm text-gray-800 group-hover:text-[#1a237e] transition-colors">
-                    {action.label}
-                  </p>
-                  <p className="text-xs text-gray-400 mt-0.5">{action.desc}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
 
         {/* Summary Banner */}
         {!loading && realStats.overdueBooks > 0 && (
@@ -195,7 +162,7 @@ const Dashboard = () => {
               </div>
             </div>
             <Link
-              to="/admin/borrows"
+              to="/admin/borrows?status=overdue"
               className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg text-xs font-bold transition-colors shadow-sm shrink-0"
             >
               Review Overdue →

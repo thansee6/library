@@ -1,5 +1,5 @@
 services:
-  # --- Backend API ---
+  # ── Backend API ──
   - type: web
     name: library-api
     plan: free
@@ -12,19 +12,26 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        sync: false
+        sync: false                    # Set manually in Render dashboard (Supabase connection string)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRE
+        value: 24h
+      - key: FRONTEND_URL
+        value: https://library-frontend-9qxj.onrender.com
 
-  # --- Static Frontend ---
-  - type: static
+  # ── Frontend (Static Site) ──
+  - type: web
     name: library-frontend
-    plan: free
-    region: oregon
+    runtime: static
     rootDir: frontend
-    buildCommand: npm run build
-    publishDir: dist
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
     envVars:
       - key: VITE_API_URL
-        fromService:
-          type: web
-          name: library-api
-          property: host
+        value: https://library-api-05iq.onrender.com
+
