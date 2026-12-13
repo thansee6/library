@@ -102,7 +102,8 @@ const BookDetails = () => {
             {book.coverImage ? (
                <img 
                 src={`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${book.coverImage}`} 
-                alt={book.title} 
+                alt={book.title}
+                decoding="async"
                 className="w-full h-full object-cover" 
               />
             ) : (

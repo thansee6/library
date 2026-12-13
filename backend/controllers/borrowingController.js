@@ -1,5 +1,6 @@
 const { Book, Borrowing, User, SystemSetting } = require('../models');
 const { Op } = require('sequelize');
+const cache = require('../utils/cache');
 
 const borrowBook = async (req, res) => {
   try {
@@ -76,6 +77,7 @@ const borrowBook = async (req, res) => {
 
     book.availableStock -= 1;
     await book.save();
+    cache.invalidatePrefix('books:');
 
     const borrowingWithDetails = await Borrowing.findByPk(borrowing.id, {
       include: [
@@ -121,6 +123,7 @@ const returnBook = async (req, res) => {
     if (book) {
       book.availableStock += 1;
       await book.save();
+      cache.invalidatePrefix('books:');
     }
 
     const borrowingWithDetails = await Borrowing.findByPk(borrowing.id, {
@@ -197,6 +200,7 @@ const clearBorrowing = async (req, res) => {
     if (book) {
       book.availableStock += 1;
       await book.save();
+      cache.invalidatePrefix('books:');
     }
 
     const borrowingWithDetails = await Borrowing.findByPk(borrowing.id, {

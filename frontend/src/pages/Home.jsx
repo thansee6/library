@@ -17,23 +17,28 @@ const Home = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    if (!user || user.role === 'admin') return; 
+    if (!user) {
+      // Pre-warm backend & prime HTTP cache before user clicks Browse Collection
+      API.get('/categories').catch(() => {});
+      API.get('/books', { params: { search: '', category: '', page: 1, limit: 6, compact: '1' } }).catch(() => {});
+      return;
+    }
+    if (user.role === 'admin') return;
 
     const fetchData = async () => {
       try {
         setLoading(true);
-        
-        const borrowRes = await API.get('/borrowings/history');
+
+        const [borrowRes, booksRes, catRes] = await Promise.all([
+          API.get('/borrowings/history'),
+          API.get('/books', { params: { limit: 4, compact: '1' } }),
+          API.get('/categories')
+        ]);
+
         setBorrowings(borrowRes.data);
-
-        const booksRes = await API.get('/books', { params: { limit: 4 } });
         setRecommendedBooks(booksRes.data.data);
-
-       
-        const catRes = await API.get('/categories');
         setCategories(catRes.data.data);
 
-       
         const stored = localStorage.getItem('favorites');
         if (stored) {
           setFavoritesCount(JSON.parse(stored).length);
@@ -235,6 +240,8 @@ const Home = () => {
                             <img
                               src={`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${borrow.book?.coverImage}`}
                               alt={borrow.book?.title}
+                              loading="lazy"
+                              decoding="async"
                               className="w-full h-full object-cover rounded"
                             />
                           ) : '📖'}
@@ -284,6 +291,8 @@ const Home = () => {
                         <img
                           src={`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${book.coverImage}`}
                           alt={book.title}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover rounded"
                         />
                       ) : '📖'}

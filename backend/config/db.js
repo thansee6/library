@@ -10,21 +10,23 @@ const useSSL = hasValidDatabaseUrl || isProduction || (dbHost !== 'localhost' &&
 const commonOptions = {
   dialect: 'postgres',
   logging: false,
-  ...(useSSL
-    ? {
-        dialectOptions: {
+  dialectOptions: {
+    keepAlive: true,
+    ...(useSSL
+      ? {
           ssl: {
             require: true,
             rejectUnauthorized: false // Supabase uses self-signed certs
           }
         }
-      }
-    : {}),
+      : {})
+  },
   pool: {
-    max: 5,
-    min: 0,
+    max: 10,
+    min: useSSL ? 2 : 0,
     acquire: 30000,
-    idle: 10000
+    idle: 300000,
+    evict: 60000
   }
 };
 

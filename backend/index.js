@@ -11,13 +11,13 @@ const { connectDB, sequelize } = require('./config/db');
 const { Borrowing, User, Book, Payment } = require('./models');
 const { Op } = require('sequelize');
 const path = require('path');
+const fs = require('fs');
 const nodemailer = require('nodemailer');
 
 dotenv.config();
 
-connectDB();
-
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
@@ -87,9 +87,22 @@ app.use(express.json({
   }
 }));
 
+// Serve pre-optimized JPEG thumbnails for uploaded book covers when available
+const optimizedCoversDir = path.join(__dirname, 'uploads', 'books', 'optimized');
+app.get('/uploads/books/:filename', (req, res, next) => {
+  if (req.query.original === '1') return next();
+  const safeBase = path.basename(req.params.filename, path.extname(req.params.filename));
+  const optimizedPath = path.join(optimizedCoversDir, `${safeBase}.jpg`);
+  if (fs.existsSync(optimizedPath)) {
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    return res.sendFile(optimizedPath);
+  }
+  return next();
+});
+
 // Static file serving for uploaded book covers
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
-  maxAge: '7d',          // Cache static assets for 7 days
+  maxAge: '30d',          // Cache static assets for 30 days
   etag: true,            // Enable ETag for conditional requests
   lastModified: true
 }));
@@ -365,8 +378,18 @@ const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
   try {
-    await sequelize.sync({ force: false });
-    
+    await connectDB();
+
+    if (process.env.NODE_ENV === 'production' && process.env.RUN_DB_SYNC !== 'true') {
+      try {
+        await sequelize.query('SELECT 1 FROM "Books" LIMIT 1');
+      } catch (tableErr) {
+        await sequelize.sync({ force: false });
+      }
+    } else {
+      await sequelize.sync({ force: false });
+    }
+
     server.listen(PORT, () => {
       console.log(`Server running in ${process.env.NODE_ENV} mode on port ${PORT}`);
       console.log(`Rate limiting: 200 req/15min (global), 20 req/15min (auth), 10 req/min (payment)`);

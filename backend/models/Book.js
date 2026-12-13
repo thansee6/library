@@ -52,7 +52,10 @@ const Book = sequelize.define('Book', {
   timestamps: true,
   indexes: [
     { fields: ['title'] },
-    { fields: ['isbn'] }
+    { fields: ['isbn'] },
+    { fields: ['categoryId'] },
+    { fields: ['authorId'] },
+    { fields: ['createdAt'] }
   ]
 });
 

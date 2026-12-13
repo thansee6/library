@@ -57,7 +57,9 @@ const Favorites = () => {
                     {book.coverImage ? (
                       <img 
                         src={`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${book.coverImage}`} 
-                        alt={book.title} 
+                        alt={book.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
                       />
                     ) : (
